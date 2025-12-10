@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pedidos do Lanche</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f7f7f7; }
+    h1 { text-align: center; }
+    .card { background: #fff; padding: 15px; margin-bottom: 15px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);}    
+    button { padding: 8px 12px; border: none; border-radius: 6px; cursor: pointer; background: #28a745; color: #fff; }
+    button:hover { background: #218838; }
+    .report { background: #fff; padding: 15px; border-radius: 10px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>Cardápio do Lanche</h1>
+
+  <div id="menu"></div>
+
+  <h2>Relatório do Dia</h2>
+  <button onclick="gerarRelatorio()">Gerar Relatório</button>
+  <div id="relatorio" class="report"></div>
+
+  <script>
+    const cardapio = [
+      { nome: "Hambúrguer Simples", preco: 12.00 },
+      { nome: "X-Burguer", preco: 15.00 },
+      { nome: "X-Salada", preco: 17.00 },
+      { nome: "Cachorro-Quente", preco: 10.00 },
+      { nome: "Batata Frita", preco: 8.00 },
+      { nome: "Refrigerante Lata", preco: 6.00 }
+    ];
+
+    // Carrega vendas do dia no localStorage
+    let vendas = JSON.parse(localStorage.getItem("vendas_lanche")) || [];
+
+    function salvarVendas() {
+      localStorage.setItem("vendas_lanche", JSON.stringify(vendas));
+    }
+
+    function adicionarVenda(item) {
+      vendas.push({ nome: item.nome, preco: item.preco, hora: new Date().toLocaleTimeString() });
+      salvarVendas();
+      alert(`Pedido registrado: ${item.nome}`);
+    }
+
+    function gerarRelatorio() {
+      if (vendas.length === 0) {
+        document.getElementById("relatorio").innerHTML = "Nenhuma venda registrada hoje.";
+        return;
+      }
+
+      let total = vendas.reduce((sum, v) => sum + v.preco, 0);
+
+      let texto = `<strong>Total vendido:</strong> R$ ${total.toFixed(2)}<br><br>`;
+      texto += "<strong>Itens vendidos:</strong><br>";
+
+      vendas.forEach(v => {
+        texto += `- ${v.nome} (R$ ${v.preco.toFixed(2)}) às ${v.hora}<br>`;
+      });
+
+      document.getElementById("relatorio").innerHTML = texto;
+    }
+
+    function carregarCardapio() {
+      let div = document.getElementById("menu");
+      cardapio.forEach(item => {
+        div.innerHTML += `
+          <div class='card'>
+            <h3>${item.nome}</h3>
+            <p>Preço: R$ ${item.preco.toFixed(2)}</p>
+            <button onclick='adicionarVenda(${JSON.stringify(item)})'>Registrar Pedido</button>
+          </div>
+        `;
+      });
+    }
+
+    carregarCardapio();
+  </script>
+</body>
+</html>
